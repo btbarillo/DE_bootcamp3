@@ -38,7 +38,7 @@ Step 3: Optimize Data Warehouse Performance
   - Export data to GCS in Parquet format when file-based storage or sharing is needed.
 
 Step 4: Prepare Dashboard-Ready SQL Queries
-- SQL queries can be found here:
+- SQL queries can be found [here] ()
 
 -----------------------------------------------------------------------------------
 

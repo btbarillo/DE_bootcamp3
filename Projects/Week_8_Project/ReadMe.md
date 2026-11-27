@@ -1,12 +1,12 @@
 # BrightCart Sales Cloud Data Warehouse & Analytics Dashboard
 -----------------------------------------------------------------------------------
-# Goal
+## Goal
 - Build a GCP-based Cloud Data Warehouse for BrightCart's sales data using Google Cloud Storage (GCS) and Google BigQuery (`Week_8_brightcart`).
 - Implement a medallion data warehouse architecture across Bronze (raw), Silver (staging, dimension, fact), and Gold (mart) layers.
 - Apply partitioning, clustering, and Parquet exports to improve analytical query performance.
 - Build a dashboard-ready data mart (`mart_daily_sales`) and SQL queries to support daily sales and Average Order Value (AOV) analysis.
 -----------------------------------------------------------------------------------
-# Deployment Steps
+## Deployment Steps
 **Step 1:** Load Source Data into BigQuery and GCS
 
 Raw datasets (`raw_customers`, `raw_orders`, `raw_order_items`, `raw_products`) are loaded from CSV into the `Week_8_brightcart` dataset in BigQuery, and can also be exported to GCS in Parquet format.

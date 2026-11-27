@@ -1,3 +1,47 @@
+# BrightCart Sales Cloud Data Warehouse & Analytics Dashboard
+-----------------------------------------------------------------------------------
+# Goal
+- Build a GCP-based Cloud Data Warehouse for BrightCart's sales data using Google Cloud Storage (GCS) and Google BigQuery (`Week_8_brightcart`).
+- Implement a medallion data warehouse architecture across Bronze (raw), Silver (staging, dimension, fact), and Gold (mart) layers.
+- Apply partitioning, clustering, and Parquet exports to improve analytical query performance.
+- Build a dashboard-ready data mart (`mart_daily_sales`) and SQL queries to support daily sales and Average Order Value (AOV) analysis.
+-----------------------------------------------------------------------------------
+# Deployment Steps
+Step 1: Load Source Data into BigQuery and GCS
+
+Raw datasets (`raw_customers`, `raw_orders`, `raw_order_items`, `raw_products`) are loaded from CSV into the `Week_8_brightcart` dataset in BigQuery, and can also be exported to GCS in Parquet format.
+
+Step 2: Build the Data Warehouse Layers in BigQuery
+Organize and transform the datasets into a medallion and star schema structure inside `Week_8_brightcart`:
+1. Bronze – Raw Tables:
+  - raw_customers
+  - raw_orders
+  - raw_order_items
+  - raw_products
+2. Silver – Staging Tables:
+  - stg_orders
+  - stg_order_items
+3. Silver – Dimension Tables:
+  - dim_customer
+  - dim_products
+4. Silver – Fact Table:
+  - fact_sales: Partitioned by `order_date` and clustered by `product_id`
+5. Gold – Mart Table:
+  - mart_daily_sales: Partitioned by `order_date` with `total_sales`, `order_count`, and `average_order_value`
+
+Staging, dimension, fact, and mart tables are created as physical tables in BigQuery using CTAS (`CREATE TABLE ... AS SELECT` / `CREATE OR REPLACE TABLE ... AS SELECT`).
+
+Step 3: Optimize Data Warehouse Performance
+- Use BigQuery optimization features for faster analytical queries:
+  - Partition `fact_sales` and `mart_daily_sales` by `order_date`.
+  - Cluster `fact_sales` by `product_id`.
+  - Export data to GCS in Parquet format when file-based storage or sharing is needed.
+
+Step 4: Prepare Dashboard-Ready SQL Queries
+- SQL queries can be found here:
+
+-----------------------------------------------------------------------------------
+
 ## Partitioning & Clustering
 
 In BigQuery, I applied both **Partitioning** and **Clustering** on the `fact_sales` table to optimize query performance.

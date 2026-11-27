@@ -42,6 +42,15 @@ Staging, dimension, fact, and mart tables are created as physical tables in BigQ
 
 -----------------------------------------------------------------------------------
 
+## Data Warehouse ERD
+
+Below is the Entity-Relationship Diagram (ERD) showing how the Bronze, Silver, and Gold tables in `Week_8_brightcart` connect across the pipeline.
+
+<img width="1171" height="796" alt="Week_8_ERD" src="https://github.com/user-attachments/assets/4661ada2-1df7-4629-9668-462a38a54556" />
+
+
+-----------------------------------------------------------------------------------
+
 ## Partitioning & Clustering
 
 In BigQuery, I applied both **Partitioning** and **Clustering** on the `fact_sales` table to optimize query performance.

@@ -29,7 +29,7 @@ Organize and transform the datasets into a medallion and star schema structure i
 5. Gold – Mart Table:
     - mart_daily_sales: Partitioned by `order_date` with `total_sales`, `order_count`, and `average_order_value`
 
-**Note:** Staging, dimension, fact, and mart tables are created as physical tables in BigQuery using CTAS (`CREATE TABLE ... AS SELECT` / `CREATE OR REPLACE TABLE ... AS SELECT`).
+**Note:** Staging, dimension, fact, and mart tables are created as physical tables in BigQuery using CTAS (`CREATE TABLE ... AS SELECT` / `CREATE OR REPLACE TABLE ... AS SELECT`). The physical tables arranged according to the Medallion Architecture (Bronze, Silver, and Gold) can be found [here](https://github.com/btbarillo/DE_bootcamp3/tree/master/Projects/Week_8_Project/Physical%20Tables)
 
 **Step 3:** Optimize Data Warehouse Performance
 - Use BigQuery optimization features for faster analytical queries:
@@ -71,5 +71,3 @@ In BigQuery, I applied both **Partitioning** and **Clustering** on the `fact_sal
 
 ---
 **Summary:** Combining daily partitioning on `order_date` with clustering on `product_id` ensures maximum query speed, optimal data organization, and cost efficiency for our analytical queries.
-
-**Note:** The physical tables arranged according to the Medallion Architecture (Bronze, Silver, and Gold) can be found [here](https://github.com/btbarillo/DE_bootcamp3/tree/master/Projects/Week_8_Project/Physical%20Tables)

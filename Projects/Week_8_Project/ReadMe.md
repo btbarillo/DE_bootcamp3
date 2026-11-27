@@ -29,7 +29,7 @@ Organize and transform the datasets into a medallion and star schema structure i
 5. Gold – Mart Table:
     - mart_daily_sales: Partitioned by `order_date` with `total_sales`, `order_count`, and `average_order_value`
 
-Staging, dimension, fact, and mart tables are created as physical tables in BigQuery using CTAS (`CREATE TABLE ... AS SELECT` / `CREATE OR REPLACE TABLE ... AS SELECT`).
+**Note:** Staging, dimension, fact, and mart tables are created as physical tables in BigQuery using CTAS (`CREATE TABLE ... AS SELECT` / `CREATE OR REPLACE TABLE ... AS SELECT`).
 
 **Step 3:** Optimize Data Warehouse Performance
 - Use BigQuery optimization features for faster analytical queries:

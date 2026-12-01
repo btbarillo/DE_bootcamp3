@@ -110,8 +110,29 @@ Here's the sample result of the analysis:
 
 | earthquake_id | place | magnitude | event_time | country_name | region | risk_threshold_mag | emergency_contact_email | alert_status |
 | :--- | :--- | :---: | :--- | :--- | :--- | :---: | :--- | :---: |
-| us6000u0u7 | 3 km WSW of Shibayama, Japan | 4.9 | 2026-10-07 19:13:50.000000 UTC | Japan | East Asia | 5.0 | alert_jp@disaster.gov.jp | MONITOR |
-| us6000u0t4 | 34 km E of Sarangani, Philippines | 4.7 | 2026-10-07 16:42:49.000000 UTC | Philippines | Southeast Asia | 4.0 | alert_ph@disaster.gov.ph | CRITICAL ALERT|
-| us6000u0qw | 22 km WNW of Manado, Indonesia | 4.7 | 2026-10-07 10:57:34.000000 UTC | Indonesia | Southeast Asia | 4.5 | alert_id@disaster.gov.id |  CRITICAL ALERT|
-| us6000u0rx | 45 km WNW of Ollagüe, Chile | 4.7 | 2026-10-07 15:46:14.000000 UTC | Chile | South America | 4.0 | alert_cl@disaster.gov.cl |  CRITICAL ALERT|
-| us6000u0qw | 22 km WNW of Manado, Indonesia | 4.7 | 2026-10-07 10:57:34.000000 UTC | Indonesia | Southeast Asia | 4.5 | alert_id@disaster.gov.id |  CRITICAL ALERT|
+| us6000ueli | 269 km ESE of Attu Station, Alaska | 5.2 | 2026-11-30 20:24:18.000000 UTC | | | | | MONITOR |
+| us6000uemg | South Sandwich Islands region | 5.0 | 2026-11-30 21:52:37.000000 UTC | | | | | MONITOR |
+| us6000uesn | south of the Fiji Islands | 5.0 | 2026-12-01 09:26:47.000000 UTC | | | | | MONITOR |
+| us6000ueny | 121 km ESE of Pangai, Tonga | 4.9 | 2026-11-30 23:29:37.000000 UTC | | | | | MONITOR |
+| us6000uesx | 45 km ESE of Īlām, Iran | 4.9 | 2026-12-01 09:56:27.000000 UTC | | | | | MONITOR |
+| us6000ues2 | 21 km NNW of Maliana, Timor Leste | 4.8 | 2026-12-01 07:20:46.000000 UTC | | | | | MONITOR |
+| us6000ueky | 273 km ESE of Attu Station, Alaska | 4.7 | 2026-11-30 19:17:38.000000 UTC | | | | | MONITOR |
+| us6000uepy | 58 km NE of Camiña, Chile | 4.6 | 2026-12-01 01:31:58.000000 UTC | Chile | South America | 4.0 | alert_cl@disaster.gov.cl | **CRITICAL ALERT** |
+| us6000ues7 | 27 km NW of Albardón, Argentina | 4.5 | 2026-12-01 08:03:53.000000 UTC | | | | | MONITOR |
+| nn00927657 | 18 km SE of Silver Springs, Nevada | 4.44 | 2026-11-30 18:01:30.000000 UTC | | | | | MONITOR |
+| us6000uekg | 51 km SSE of Jurm, Afghanistan | 4.4 | 2026-11-30 18:16:07.000000 UTC | | | | | MONITOR |
+| us6000uep7 | 268 km ESE of Attu Station, Alaska | 4.4 | 2026-11-30 23:39:56.000000 UTC | | | | | MONITOR |
+| aka2026xsppcv | 299 km ESE of Attu Station, Alaska | 4.3 | 2026-11-30 20:08:18.000000 UTC | | | | | MONITOR |
+| us6000ueqp | 30 km ESE of Serdar, Turkmenistan | 4.3 | 2026-12-01 03:34:15.000000 UTC | | | | | MONITOR |
+| us6000ueqh | Kermadec Islands region | 4.3 | 2026-12-01 02:38:58.000000 UTC | | | | | MONITOR |
+| aka2026xsoptq | 284 km ESE of Attu Station, Alaska | 4.2 | 2026-11-30 19:39:20.000000 UTC | | | | | MONITOR |
+| aka2026xsmlap | 274 km ESE of Attu Station, Alaska | 4.2 | 2026-11-30 18:33:50.000000 UTC | | | | | MONITOR |
+| us6000ueqc | 44 km W of Ollagüe, Chile | 4.2 | 2026-12-01 02:42:02.000000 UTC | Chile | South America | 4.0 | alert_cl@disaster.gov.cl | **CRITICAL ALERT** |
+| aka2026xtijxu | 268 km ESE of Attu Station, Alaska | 4.2 | 2026-12-01 05:32:18.000000 UTC | | | | | MONITOR |
+| us6000uepe | 275 km ESE of Attu Station, Alaska | 4.2 | 2026-11-30 23:55:40.000000 UTC | | | | | MONITOR |
+| aka2026xsnslo | 274 km ESE of Attu Station, Alaska | 4.1 | 2026-11-30 19:12:27.000000 UTC | | | | | MONITOR |
+| aka2026xsosfy | 292 km ESE of Attu Station, Alaska | 4.1 | 2026-11-30 19:42:08.000000 UTC | | | | | MONITOR |
+| aka2026xtdkgy | Rat Islands, Aleutian Islands, Alaska | 4.1 | 2026-12-01 03:02:44.000000 UTC | | | | | MONITOR |
+| aka2026xsnuop | 294 km ESE of Attu Station, Alaska | 4.0 | 2026-11-30 19:14:50.000000 UTC | | | | | MONITOR |
+| aka2026xtdjdi | 298 km ESE of Attu Station, Alaska | 4.0 | 2026-12-01 03:01:26.000000 UTC | | | | | MONITOR |
+| aka2026xszswh | 296 km ESE of Attu Station, Alaska | 4.0 | 2026-12-01 01:12:40.000000 UTC | | | | | MONITOR |

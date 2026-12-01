@@ -106,7 +106,7 @@ The [query](https://github.com/btbarillo/DE_bootcamp3/blob/master/Projects/Week_
 The analysis is saved in the reports folder under the bucket `berns-earthquake-pipeline-gcp`
 <img width="1328" height="479" alt="image" src="https://github.com/user-attachments/assets/66d198bd-72bd-477c-85fd-1dd836532f9a" />
 
-Here's the sample result of the analysis:
+Here's the sample result of the analysis (as of 12/1/2026):
 
 | earthquake_id | place | magnitude | event_time | country_name | region | risk_threshold_mag | emergency_contact_email | alert_status |
 | :--- | :--- | :---: | :--- | :--- | :--- | :---: | :--- | :---: |

@@ -36,7 +36,7 @@ To extract and process real-time earthquake data from the USGS API alongside use
 <img width="1392" height="309" alt="image" src="https://github.com/user-attachments/assets/21dd58f3-6c90-43f4-9f05-e84fe34edd78" />
 
 ### Step 3: Workflow Orchestration (Google Cloud Workflows)
-Used Google Cloud Workflows to orchestrate our PySpark jobs on Google Cloud Dataproc Serverless.
+Used Google Cloud Workflows to orchestrate our PySpark jobs on Google Cloud Dataproc Serverless. Here's the [workflow.yaml]()
 
 ### 1. Serverless Orchestration (`main workflow`)
 * **Purpose:** Automatically triggers and controls the execution of PySpark batch jobs.

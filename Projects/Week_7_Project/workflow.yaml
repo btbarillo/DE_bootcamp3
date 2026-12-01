@@ -1,0 +1,84 @@
+main:
+  steps:
+    - init:
+        assign:
+          - projectId: "project-a87897da-21db-4ae4-a6d"
+          - region: "asia-southeast1"
+          - bucket: "berns-earthquake-pipeline-gcp"
+          - userSubfolder: "*"
+          - minMag: "2.5"
+
+    - run_earthquake_job:
+        call: http.post
+        args:
+          url: ${"https://" + region + "-dataproc.googleapis.com/v1/projects/" + projectId + "/locations/" + region + "/batches?batchId=earthquake-job-" + string(int(sys.now()))}
+          auth:
+            type: OAuth2
+          body:
+            pysparkBatch:
+              mainPythonFileUri: ${"gs://" + bucket + "/scripts/job_earthquake_api.py"}
+              args:
+                - ${bucket}
+            environmentConfig:
+              executionConfig:
+                subnetworkUri: "default"
+        result: eq_job
+
+    - wait_for_earthquake:
+        call: poll_batch_status
+        args:
+          batchName: ${eq_job.body.name}
+
+    - run_user_countries_job:
+        call: http.post
+        args:
+          url: ${"https://" + region + "-dataproc.googleapis.com/v1/projects/" + projectId + "/locations/" + region + "/batches?batchId=user-countries-job-" + string(int(sys.now()))}
+          auth:
+            type: OAuth2
+          body:
+            pysparkBatch:
+              mainPythonFileUri: ${"gs://" + bucket + "/scripts/job_user_countries.py"}
+              args:
+                - ${userSubfolder}
+            environmentConfig:
+              executionConfig:
+                subnetworkUri: "default"
+        result: user_job
+
+    - wait_for_user_countries:
+        call: poll_batch_status
+        args:
+          batchName: ${user_job.body.name}
+
+    - return_result:
+        return: "Both ETL jobs completed and verified successfully!"
+
+# --- SUBWORKFLOW WITH VALID STANDARD MODULE EVALUATION ---
+poll_batch_status:
+  params: [batchName]
+  steps:
+    - sleep_step:
+        call: sys.sleep
+        args:
+          seconds: 10
+
+    - get_status:
+        call: http.get
+        args:
+          url: ${"https://asia-southeast1-dataproc.googleapis.com/v1/" + batchName}
+          auth:
+            type: OAuth2
+        result: response
+
+    - check_state:
+        switch:
+          # Checks for "SUCCEEDED" anywhere in the serialized JSON string
+          - condition: ${text.match_regex(json.encode_to_string(response.body), ".*SUCCEEDED.*")}
+            return: "SUCCEEDED"
+          
+          # Checks for "FAILED" or "CANCELLED" anywhere in the serialized JSON string
+          - condition: ${text.match_regex(json.encode_to_string(response.body), ".*(FAILED|CANCELLED).*")}
+            raise: "Dataproc Batch failed or cancelled"
+
+    - loop_again:
+        next: sleep_step

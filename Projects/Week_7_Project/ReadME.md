@@ -113,7 +113,7 @@ The analysis is saved in the reports folder under the bucket `berns-earthquake-p
 <img width="1116" height="473" alt="image" src="https://github.com/user-attachments/assets/f48a1499-f011-43df-8c37-94d1d463143a" />
 
 
-Here's the sample result of the analysis (as of 12/2/2026):
+Here's the [sample result](https://github.com/btbarillo/DE_bootcamp3/blob/master/Projects/Week_7_Project/Parquet/reports_2026_12_02_earthquake_analysis) of the analysis (as of 12/2/2026):
 
 | earthquake_id | place | magnitude | event_time | country_name | region | risk_threshold_mag | emergency_contact_email | alert_status |
 | :--- | :--- | :---: | :--- | :--- | :--- | :---: | :--- | :---: |

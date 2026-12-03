@@ -34,7 +34,7 @@ coord_matched AS (
        AND e.longitude BETWEEN b.min_lon AND b.max_lon
     WHERE e.rn = 1
       AND e.magnitude >= 4.0
-      AND DATE(e.event_time, "Asia/Manila") = DATE('2026-12-01')
+      AND DATE(e.event_time, "Asia/Manila") = DATE('2026-12-02')
 ),
 deduped_countries AS (
     SELECT

@@ -75,64 +75,69 @@ To ensure data dependency and integrity, the pipeline runs in a strict sequentia
 [Pipeline Completed Successfully]
 ```
 
-### Step 4: BigQuery Integration & External Tables
-In BigQuery, I created the `berns_earthquake_db` dataset and configured external tables to query the data directly from GCS without duplicating or permanently importing files into the warehouse.
+### Step 4: BigQuery Integration & Reference Tables (`asia-southeast1`)
+In BigQuery, I created the `berns_earthquake_db` dataset in **`asia-southeast1`** and configured external and reference tables to query earthquake events directly from GCS without duplicating raw files:
 
 <img width="1242" height="428" alt="image" src="https://github.com/user-attachments/assets/b49caf6d-ba04-4c7a-872b-424a68e0c80e" />
 
-`table_earthquakes`:
+1. **`table_earthquakes` (External Table):**
+   - Points to the GCS path: `gs://berns-earthquake-pipeline-gcp/processed/earthquakes/*.csv`
+   - Dynamically reads newly ingested daily earthquake partitions without manual `LOAD DATA INTO` commands.
 
-- Points to the GCS path: `gs://berns-earthquake-pipeline-gcp/processed/earthquakes/*.csv`
-- Dynamically reads across all partitioned subfolders at once.
+2. **`table_user_countries` (Reference Table):**
+   - Points to the GCS path: (`gs://berns-earthquake-pipeline-gcp/processed/users/*.csv`)
+   - Dynamically reads across all partitioned subfolders at once.
 
-`table_user_countries`:
+3. **`ref_country_bounds` (Coordinate Bounding-Box Lookup Table):**
+   - Created directly in `berns_earthquake_db` (`asia-southeast1`) to match earthquake `latitude` and `longitude` coordinates to monitored countries using coordinate ranges (`min_lat`, `max_lat`, `min_lon`, `max_lon`) and `priority` rules for overlaps.
+   - Replaces unreliable text parsing on USGS `place` fields—which often lack country labels for U.S. states such as Alaska or island territories such as the Kermadec Islands—while avoiding cross-region (`US` vs. `asia-southeast1`) public dataset constraints.
 
-- Points to the GCS path: (`gs://berns-earthquake-pipeline-gcp/processed/users/*.csv`)
-- Dynamically reads across all partitioned subfolders at once.
+
 
 ### Step 5: BigQuery SQL for Data Analysis
 
-Because there is no direct Foreign Key or ID match between the USGS location string (e.g., `"12 km S of Malate, Philippines"`) and the reference dataset's `country_name` (e.g., `"Philippines"`), I used `REGEXP_CONTAINS` combined with Word Boundaries (`\b`) and `LOWER()` for case-insensitive exact substring matching.
-
-Additionally, `SELECT DISTINCT` is applied to the reference dataset subquery to ensure clean 1-to-many joins.
+Instead of relying solely on substring matching against the USGS `place` description, the updated [query](https://github.com/btbarillo/DE_bootcamp3/blob/master/Projects/Week_7_Project/Earthquake_analysis.sql) resolves country attribution in two stages:
+1. Matches unique earthquake coordinates (`latitude`, `longitude`) against `berns_earthquake_db.ref_country_bounds` (`BETWEEN min_lat AND max_lat` and `BETWEEN min_lon AND max_lon`), using `ROW_NUMBER()` sorted by `priority ASC` to avoid duplicate matches when boxes overlap.
+2. Joins the matched `country_name` with unique records from `berns_earthquake_db.table_user_countries` to get `region`, `risk_threshold_mag`, and `emergency_contact_email`.
 
 **Conditional Alert Logic**
 
-The [query](https://github.com/btbarillo/DE_bootcamp3/blob/master/Projects/Week_7_Project/Earthquake_analysis.sql) uses a conditional `CASE WHEN` evaluation to categorize events based on country-specific risk levels:
+The query uses a conditional `CASE WHEN` evaluation to categorize events (`magnitude >= 4.0`) based on country-specific risk levels:
 
 * **`CRITICAL ALERT`:** Triggered if an earthquake's magnitude is greater than or equal to the country's defined `risk_threshold_mag`.
-* **`MONITOR`:** Assigned if the earthquake's magnitude falls below the designated threshold.
+* **`MONITOR`:** Assigned if the earthquake's magnitude falls below the designated threshold or occurs outside currently configured country profiles.
 
 The analysis is saved in the reports folder under the bucket `berns-earthquake-pipeline-gcp`
 <img width="1328" height="479" alt="image" src="https://github.com/user-attachments/assets/66d198bd-72bd-477c-85fd-1dd836532f9a" />
 
-Here's the sample result of the analysis (as of 12/1/2026):
+Here's the sample result of the analysis (as of 12/2/2026):
 
 | earthquake_id | place | magnitude | event_time | country_name | region | risk_threshold_mag | emergency_contact_email | alert_status |
 | :--- | :--- | :---: | :--- | :--- | :--- | :---: | :--- | :---: |
-| us6000ueli | 269 km ESE of Attu Station, Alaska | 5.2 | 2026-11-30 20:24:18.000000 UTC | | | | | MONITOR |
-| us6000uemg | South Sandwich Islands region | 5.0 | 2026-11-30 21:52:37.000000 UTC | | | | | MONITOR |
-| us6000uesn | south of the Fiji Islands | 5.0 | 2026-12-01 09:26:47.000000 UTC | | | | | MONITOR |
-| us6000ueny | 121 km ESE of Pangai, Tonga | 4.9 | 2026-11-30 23:29:37.000000 UTC | | | | | MONITOR |
-| us6000uesx | 45 km ESE of Īlām, Iran | 4.9 | 2026-12-01 09:56:27.000000 UTC | | | | | MONITOR |
-| us6000ues2 | 21 km NNW of Maliana, Timor Leste | 4.8 | 2026-12-01 07:20:46.000000 UTC | | | | | MONITOR |
-| us6000ueky | 273 km ESE of Attu Station, Alaska | 4.7 | 2026-11-30 19:17:38.000000 UTC | | | | | MONITOR |
-| us6000uepy | 58 km NE of Camiña, Chile | 4.6 | 2026-12-01 01:31:58.000000 UTC | Chile | South America | 4.0 | alert_cl@disaster.gov.cl | **CRITICAL ALERT** |
-| us6000ues7 | 27 km NW of Albardón, Argentina | 4.5 | 2026-12-01 08:03:53.000000 UTC | | | | | MONITOR |
-| nn00927657 | 18 km SE of Silver Springs, Nevada | 4.44 | 2026-11-30 18:01:30.000000 UTC | | | | | MONITOR |
-| us6000uekg | 51 km SSE of Jurm, Afghanistan | 4.4 | 2026-11-30 18:16:07.000000 UTC | | | | | MONITOR |
-| us6000uep7 | 268 km ESE of Attu Station, Alaska | 4.4 | 2026-11-30 23:39:56.000000 UTC | | | | | MONITOR |
-| aka2026xsppcv | 299 km ESE of Attu Station, Alaska | 4.3 | 2026-11-30 20:08:18.000000 UTC | | | | | MONITOR |
-| us6000ueqp | 30 km ESE of Serdar, Turkmenistan | 4.3 | 2026-12-01 03:34:15.000000 UTC | | | | | MONITOR |
-| us6000ueqh | Kermadec Islands region | 4.3 | 2026-12-01 02:38:58.000000 UTC | | | | | MONITOR |
-| aka2026xsoptq | 284 km ESE of Attu Station, Alaska | 4.2 | 2026-11-30 19:39:20.000000 UTC | | | | | MONITOR |
-| aka2026xsmlap | 274 km ESE of Attu Station, Alaska | 4.2 | 2026-11-30 18:33:50.000000 UTC | | | | | MONITOR |
-| us6000ueqc | 44 km W of Ollagüe, Chile | 4.2 | 2026-12-01 02:42:02.000000 UTC | Chile | South America | 4.0 | alert_cl@disaster.gov.cl | **CRITICAL ALERT** |
-| aka2026xtijxu | 268 km ESE of Attu Station, Alaska | 4.2 | 2026-12-01 05:32:18.000000 UTC | | | | | MONITOR |
-| us6000uepe | 275 km ESE of Attu Station, Alaska | 4.2 | 2026-11-30 23:55:40.000000 UTC | | | | | MONITOR |
-| aka2026xsnslo | 274 km ESE of Attu Station, Alaska | 4.1 | 2026-11-30 19:12:27.000000 UTC | | | | | MONITOR |
-| aka2026xsosfy | 292 km ESE of Attu Station, Alaska | 4.1 | 2026-11-30 19:42:08.000000 UTC | | | | | MONITOR |
-| aka2026xtdkgy | Rat Islands, Aleutian Islands, Alaska | 4.1 | 2026-12-01 03:02:44.000000 UTC | | | | | MONITOR |
-| aka2026xsnuop | 294 km ESE of Attu Station, Alaska | 4.0 | 2026-11-30 19:14:50.000000 UTC | | | | | MONITOR |
-| aka2026xtdjdi | 298 km ESE of Attu Station, Alaska | 4.0 | 2026-12-01 03:01:26.000000 UTC | | | | | MONITOR |
-| aka2026xszswh | 296 km ESE of Attu Station, Alaska | 4.0 | 2026-12-01 01:12:40.000000 UTC | | | | | MONITOR |
+| us6000uezw | 71 km N of Isangel, Vanuatu | 5.3 | 2026-12-02 06:02:43.000000 UTC | | | | | MONITOR |
+| us6000uf17 | 40 km SSE of Severo-Kuril’sk, Russia | 5.2 | 2026-12-02 11:07:30.000000 UTC | | | | | MONITOR |
+| aka2026xuzgkh | 33 km WSW of Nanwalek, Alaska | 5.2 | 2026-12-02 02:57:25.000000 UTC | United States | North America | 3.5 | alert_us@disaster.gov.us | **CRITICAL ALERT** |
+| us6000uf01 | 264 km WSW of Adak, Alaska | 5.1 | 2026-12-02 06:28:36.000000 UTC | United States | North America | 3.5 | alert_us@disaster.gov.us | **CRITICAL ALERT** |
+| us6000uf0v | 225 km E of Kuril’sk, Russia | 5.1 | 2026-12-02 10:01:41.000000 UTC | Japan | East Asia | 5.0 | alert_jp@disaster.gov.jp | **CRITICAL ALERT** |
+| us6000uez8 | 156 km S of Severo-Kuril’sk, Russia | 4.8 | 2026-12-02 04:10:47.000000 UTC | | | | | MONITOR |
+| aka2026xvdqji | 9 km NW of Point MacKenzie, Alaska | 4.8 | 2026-12-02 05:09:15.000000 UTC | United States | North America | 3.5 | alert_us@disaster.gov.us | **CRITICAL ALERT** |
+| us6000uey4 | 20 km WNW of Tyrma, Russia | 4.7 | 2026-12-02 00:24:39.000000 UTC | | | | | MONITOR |
+| us6000uey8 | 22 km S of Hihifo, Tonga | 4.7 | 2026-12-02 01:06:23.000000 UTC | | | | | MONITOR |
+| us6000ueyv | 40 km WNW of Kirakira, Solomon Islands | 4.6 | 2026-12-02 03:18:47.000000 UTC | | | | | MONITOR |
+| us6000ueys | 150 km E of Kuril’sk, Russia | 4.6 | 2026-12-02 02:58:31.000000 UTC | Japan | East Asia | 5.0 | alert_jp@disaster.gov.jp | MONITOR |
+| us6000uf06 | 51 km NW of Isangel, Vanuatu | 4.6 | 2026-12-02 07:01:52.000000 UTC | | | | | MONITOR |
+| us6000uf0z | 82 km NW of Ternate, Indonesia | 4.5 | 2026-12-02 10:33:22.000000 UTC | Indonesia | Southeast Asia | 4.5 | alert_id@disaster.gov.id | **CRITICAL ALERT** |
+| us6000ueye | 285 km ESE of Attu Station, Alaska | 4.5 | 2026-12-02 02:15:29.000000 UTC | United States | North America | 3.5 | alert_us@disaster.gov.us | **CRITICAL ALERT** |
+| us6000uf04 | 264 km WSW of Adak, Alaska | 4.5 | 2026-12-02 06:43:58.000000 UTC | United States | North America | 3.5 | alert_us@disaster.gov.us | **CRITICAL ALERT** |
+| us6000uf10 | 75 km SE of Iwaki, Japan | 4.4 | 2026-12-02 10:30:25.000000 UTC | Japan | East Asia | 5.0 | alert_jp@disaster.gov.jp | MONITOR |
+| pr2026335000 | 9 km ENE of Guaymate, Dominican Republic | 4.22 | 2026-12-01 17:58:43.000000 UTC | United States | North America | 3.5 | alert_us@disaster.gov.us | **CRITICAL ALERT** |
+| aka2026xuxuaq | 267 km ESE of Attu Station, Alaska | 4.2 | 2026-12-02 02:13:24.000000 UTC | United States | North America | 3.5 | alert_us@disaster.gov.us | **CRITICAL ALERT** |
+| us6000uey2 | 269 km ESE of Attu Station, Alaska | 4.2 | 2026-12-01 23:19:28.000000 UTC | United States | North America | 3.5 | alert_us@disaster.gov.us | **CRITICAL ALERT** |
+| us6000uexn | 250 km NE of Lospalos, Timor Leste | 4.2 | 2026-12-01 22:56:49.000000 UTC | Indonesia | Southeast Asia | 4.5 | alert_id@disaster.gov.id | MONITOR |
+| us6000uevw | 54 km S of Adak, Alaska | 4.1 | 2026-12-01 18:45:48.000000 UTC | United States | North America | 3.5 | alert_us@disaster.gov.us | **CRITICAL ALERT** |
+| us6000uf16 | 17 km WNW of Teshio, Japan | 4.1 | 2026-12-02 10:55:10.000000 UTC | Japan | East Asia | 5.0 | alert_jp@disaster.gov.jp | MONITOR |
+
+
+## Current Limitations & Future Improvements
+- **Incomplete Country Risk Profiles (`table_user_countries`):** Not every country has a `risk_threshold_mag` and `emergency_contact_email` set up yet. Earthquakes outside the configured country list default to `MONITOR`, so the reference table needs regular updates as coverage expands.
+- **Rectangular Bounding-Box Approximation (`ref_country_bounds`):** Using `min_lat`/`max_lat` and `min_lon`/`max_lon` boxes allows fast, region-compatible lookups inside `asia-southeast1`, but rectangular boxes can overlap nearby areas or offshore waters (such as the Kuril Islands near Japan or Caribbean neighbors near Puerto Rico/U.S. bounds). Future updates can load exact country or EEZ polygon boundaries (`ST_CONTAINS` / `ST_DWITHIN`) into `asia-southeast1` for better accuracy.

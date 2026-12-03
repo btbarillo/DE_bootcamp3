@@ -78,7 +78,8 @@ To ensure data dependency and integrity, the pipeline runs in a strict sequentia
 ### Step 4: BigQuery Integration & Reference Tables (`asia-southeast1`)
 In BigQuery, I created the `berns_earthquake_db` dataset in **`asia-southeast1`** and configured external and reference tables to query earthquake events directly from GCS without duplicating raw files:
 
-<img width="1242" height="428" alt="image" src="https://github.com/user-attachments/assets/b49caf6d-ba04-4c7a-872b-424a68e0c80e" />
+<img width="1068" height="441" alt="image" src="https://github.com/user-attachments/assets/a434a41e-2baf-49e3-b619-a8ee07fa0fe0" />
+
 
 1. **`table_earthquakes` (External Table):**
    - Points to the GCS path: `gs://berns-earthquake-pipeline-gcp/processed/earthquakes/*.csv`
@@ -108,7 +109,9 @@ The query uses a conditional `CASE WHEN` evaluation to categorize events (`magni
 * **`MONITOR`:** Assigned if the earthquake's magnitude falls below the designated threshold or occurs outside currently configured country profiles.
 
 The analysis is saved in the reports folder under the bucket `berns-earthquake-pipeline-gcp`
-<img width="1328" height="479" alt="image" src="https://github.com/user-attachments/assets/66d198bd-72bd-477c-85fd-1dd836532f9a" />
+
+<img width="1116" height="473" alt="image" src="https://github.com/user-attachments/assets/f48a1499-f011-43df-8c37-94d1d463143a" />
+
 
 Here's the sample result of the analysis (as of 12/2/2026):
 
